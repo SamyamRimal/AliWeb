@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Notebook</title>
+<meta name="description" content="A private digital notebook with 15 pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#403631;
+  --muted:#85766d;
+  --paper:#fffaf1;
+  --paper-deep:#f4e4cf;
+  --rose:#d48ca1;
+  --rose-dark:#a95d77;
+  --sage:#b5caa9;
+  --lavender:#dcd1ec;
+  --gold:#e7c27e;
+  --shadow:0 24px 60px rgba(112,77,73,.18);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;color:var(--ink);font-family:'Outfit',sans-serif;
+  background:radial-gradient(circle at 15% 12%,rgba(231,194,126,.28),transparent 28%),linear-gradient(135deg,#f8eee3,#ecd8d5 55%,#e1dced);
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px clamp(20px,5vw,70px)}
+.back-link,.tool-button{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.48);backdrop-filter:blur(12px);border-radius:999px;padding:10px 16px;text-decoration:none;font-size:.86rem;transition:transform .3s var(--ease),background .3s}
+.back-link:hover,.tool-button:hover{transform:translateY(-2px);background:rgba(255,255,255,.78)}
+.brand{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.2rem,3vw,1.8rem);text-align:center}
+.tools{display:flex;gap:8px;align-items:center}.tool-button{border:0;background:rgba(255,255,255,.62);padding:10px 14px}
+.notebook-shell{width:min(1000px,calc(100% - 32px));margin:8px auto 50px;position:relative}
+.notebook{display:grid;grid-template-columns:32px 1fr;min-height:min(680px,calc(100vh - 150px));filter:drop-shadow(var(--shadow));perspective:1200px}
+.spine{border-radius:18px 0 0 18px;background:repeating-linear-gradient(to bottom,#8f536a 0 18px,#c98399 18px 36px);position:relative}
+.spine:after{content:'';position:absolute;inset:14px 8px;border-left:2px solid rgba(255,255,255,.3);border-right:2px solid rgba(70,35,48,.15);border-radius:50%}
+.paper{position:relative;padding:clamp(26px,5vw,62px) clamp(24px,7vw,90px) 36px;border-radius:0 18px 18px 0;background-color:var(--paper);background-image:linear-gradient(rgba(214,140,161,.17) 1px,transparent 1px);background-size:100% 32px;overflow:hidden;transform-origin:left center;backface-visibility:hidden}
+.paper.flip-next{animation:pageFlipNext .6s var(--ease)}
+.paper.flip-previous{animation:pageFlipPrevious .6s var(--ease)}
+@keyframes pageFlipNext{
+  0%{transform:rotateY(0);opacity:1}
+  44%{transform:rotateY(-88deg);opacity:.25}
+  55%{transform:rotateY(88deg);opacity:.25}
+  100%{transform:rotateY(0);opacity:1}
+}
+@keyframes pageFlipPrevious{
+  0%{transform:rotateY(0);opacity:1}
+  44%{transform:rotateY(88deg);opacity:.25}
+  55%{transform:rotateY(-88deg);opacity:.25}
+  100%{transform:rotateY(0);opacity:1}
+}
+.paper:before{content:'';position:absolute;top:0;bottom:0;left:clamp(58px,10vw,115px);border-left:1px solid rgba(212,140,161,.3);pointer-events:none}
+.page-content{position:relative;z-index:1;max-width:700px;margin:0 auto;min-height:460px;display:flex;flex-direction:column}
+.page-heading{font-family:'Caveat',cursive;font-size:clamp(2rem,5vw,3.5rem);font-weight:600;color:var(--rose-dark);margin-bottom:8px}
+.page-subtitle{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+.page-visual{width:92px;height:92px;margin:2px 0 22px;position:relative;border-radius:28px;background:rgba(212,140,161,.16);border:1px solid rgba(212,140,161,.25);display:grid;place-items:center;overflow:hidden}
+.page-visual:before,.page-visual:after{content:'';position:absolute;display:block}
+.page-visual .visual-mark{position:relative;z-index:1;width:30px;height:30px}
+.visual-heart{background:rgba(212,140,161,.2)}
+.visual-heart .visual-mark:before{content:'♥';font-size:2.35rem;line-height:1;color:var(--rose-dark)}
+.visual-memory{background:rgba(231,194,126,.2)}
+.visual-memory .visual-mark{border:3px solid var(--gold-deep);border-radius:5px;transform:rotate(-7deg)}
+.visual-memory .visual-mark:before{content:'';position:absolute;left:5px;right:5px;bottom:5px;height:8px;border-left:3px solid var(--gold-deep);border-bottom:3px solid var(--gold-deep);transform:skew(-25deg)}
+.visual-sun{background:rgba(231,194,126,.22)}
+.visual-sun .visual-mark{border-radius:50%;background:var(--gold);box-shadow:0 0 0 8px rgba(231,194,126,.2),0 0 0 15px rgba(231,194,126,.1)}
+.visual-thought{background:rgba(220,209,236,.3)}
+.visual-thought .visual-mark{border:3px solid #9d86bd;border-radius:50%;width:34px;height:27px}
+.visual-thought .visual-mark:after{width:8px;height:8px;border-left:3px solid #9d86bd;border-bottom:3px solid #9d86bd;bottom:-7px;left:3px;transform:rotate(-25deg)}
+.visual-calendar{background:rgba(181,202,169,.23)}
+.visual-calendar .visual-mark{border:3px solid #75966a;border-radius:5px;height:32px}
+.visual-calendar .visual-mark:before{left:-3px;right:-3px;top:6px;border-top:3px solid #75966a}
+.visual-calendar .visual-mark:after{left:6px;top:-7px;width:3px;height:8px;background:#75966a;box-shadow:12px 0 #75966a}
+.visual-sparkle{background:rgba(220,209,236,.25)}
+.visual-sparkle .visual-mark:before{content:'✦';font-size:3.2rem;color:#9d86bd}
+.visual-sparkle .visual-mark:after{content:'·  ·';font-size:1.8rem;letter-spacing:5px;color:#9d86bd;top:24px;left:20px}
+.visual-note{background:rgba(212,140,161,.14)}
+.visual-note .visual-mark{border:3px solid var(--rose-dark);border-radius:3px;height:33px;transform:rotate(5deg)}
+.visual-note .visual-mark:before{left:5px;right:5px;top:7px;border-top:3px solid var(--rose-dark);box-shadow:0 8px var(--rose-dark)}
+.visual-music{background:rgba(220,209,236,.3)}
+.visual-music .visual-mark:before{content:'♫';font-size:3rem;line-height:1;color:#80649f}
+.visual-moon{background:rgba(181,202,169,.2)}
+.visual-moon .visual-mark{border-radius:50%;background:#819b78;box-shadow:10px -6px 0 0 rgba(255,250,241,.95)}
+.visual-trophy{background:rgba(231,194,126,.2)}
+.visual-trophy .visual-mark{border:3px solid var(--gold-deep);border-top:0;border-radius:0 0 12px 12px;height:25px;margin-top:7px}
+.visual-trophy .visual-mark:before{left:10px;bottom:-9px;width:3px;height:8px;background:var(--gold-deep);box-shadow:-8px 8px 0 -1px var(--gold-deep),8px 8px 0 -1px var(--gold-deep)}
+.visual-photo{background:rgba(181,202,169,.24)}
+.visual-photo .visual-mark{border:3px solid #75966a;border-radius:3px;transform:rotate(-5deg)}
+.visual-photo .visual-mark:before{left:5px;bottom:4px;width:16px;height:16px;border-left:3px solid #75966a;border-top:3px solid #75966a;transform:rotate(45deg)}
+.visual-book{background:rgba(212,140,161,.15)}
+.visual-book .visual-mark{border:3px solid var(--rose-dark);border-radius:3px 8px 8px 3px;transform:skewY(-4deg)}
+.visual-book .visual-mark:before{left:13px;top:-3px;height:33px;border-left:3px solid var(--rose-dark)}
+.visual-mirror{background:rgba(220,209,236,.28)}
+.visual-mirror .visual-mark{border:3px solid #9d86bd;border-radius:50%;width:34px;height:34px}
+.visual-mirror .visual-mark:after{left:13px;bottom:-12px;width:3px;height:10px;background:#9d86bd;box-shadow:-7px 9px 0 -1px #9d86bd,7px 9px 0 -1px #9d86bd}
+.visual-reminder{background:rgba(231,194,126,.18)}
+.visual-reminder .visual-mark{border:3px solid var(--gold-deep);border-radius:50%;width:34px;height:34px}
+.visual-reminder .visual-mark:before{left:13px;top:5px;width:3px;height:13px;background:var(--gold-deep);transform:rotate(-25deg);transform-origin:bottom}
+.visual-reminder .visual-mark:after{left:13px;top:16px;width:10px;border-top:3px solid var(--gold-deep);transform:rotate(25deg);transform-origin:left}
+.reading-text{white-space:pre-wrap;color:var(--ink);font:500 clamp(1.2rem,2.8vw,1.55rem)/2 'Caveat',cursive;min-height:360px}
+.page-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:var(--muted);font-size:.78rem}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px auto 0;flex-wrap:wrap}
+.nav-button{border:0;border-radius:999px;padding:12px 20px;background:var(--ink);color:#fffaf1;transition:transform .3s var(--ease),opacity .3s}.nav-button:hover:not(:disabled){transform:translateY(-2px)}.nav-button:disabled{opacity:.35;cursor:not-allowed}
+.page-picker{appearance:none;border:1px solid rgba(64,54,49,.18);border-radius:999px;background:rgba(255,255,255,.75);padding:11px 36px 11px 15px;font:500 .86rem 'Outfit',sans-serif}
+.hint{text-align:center;color:var(--muted);font-size:.78rem;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,150%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;transition:transform .4s var(--ease);font-size:.82rem;z-index:5}.toast.show{transform:translate(-50%,0)}
+@media(max-width:620px){.topbar{padding:16px}.brand{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}.topbar{min-height:60px}.back-link{font-size:0;padding:11px 13px}.back-link:before{content:'←';font-size:1.1rem}.notebook-shell{width:calc(100% - 20px);margin-top:4px}.notebook{grid-template-columns:20px 1fr;min-height:calc(100vh - 150px)}.paper{padding:30px 22px 30px 42px}.paper:before{left:34px}.page-content{min-height:calc(100vh - 290px)}.reading-text{min-height:300px}.page-meta{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="back-link" href="index.html">← Back home</a>
+  <div class="brand">Our little notebook</div>
+</header>
+<main class="notebook-shell">
+  <section class="notebook" aria-label="Digital notebook">
+    <div class="spine" aria-hidden="true"></div>
+    <article class="paper" id="paper">
+      <div class="page-content">
+        <h1 class="page-heading" id="page-heading">Page 1</h1>
+        <p class="page-subtitle" id="page-subtitle">A message to keep close.</p>
+        <div class="page-visual visual-heart" id="page-visual" aria-hidden="true"><span class="visual-mark"></span></div>
+        <div class="reading-text" id="reading-text" aria-live="polite"></div>
+        <div class="page-meta"><span id="page-count">Page 1 of 15</span></div>
+      </div>
+    </article>
+  </section>
+  <div class="controls">
+    <button class="nav-button" id="previous-button" type="button">← Previous</button>
+    <select class="page-picker" id="page-picker" aria-label="Choose a notebook page"></select>
+    <button class="nav-button" id="next-button" type="button">Next →</button>
+  </div>
+  <p class="hint">Turn the pages to read each message.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const PAGE_TOTAL = 15;
+const TITLES = [
+  'A small beginning','Things I want to remember','A good day','A quiet thought','Today felt like...',
+  'A little gratitude','Something that made me smile','Words I needed','A song for today','A dream',
+  'A tiny victory','A favorite memory','What I am learning','A letter to myself','A soft reminder'
+];
+const MESSAGES = [
+  'Its already a year we started talking, so much have changed. I feel blessed to share such great bond with you.',
+  'Write the message for page 2 here.',
+  'Write the message for page 3 here.',
+  'Write the message for page 4 here.',
+  'Write the message for page 5 here.',
+  'Write the message for page 6 here.',
+  'Write the message for page 7 here.',
+  'Write the message for page 8 here.',
+  'Write the message for page 9 here.',
+  'Write the message for page 10 here.',
+  'Write the message for page 11 here.',
+  'Write the message for page 12 here.',
+  'Write the message for page 13 here.',
+  'Write the message for page 14 here.',
+  'Write the message for page 15 here.'
+];
+const VISUALS = ['heart','memory','sun','thought','calendar','sparkle','note','music','moon','sparkle','trophy','photo','book','mirror','reminder'];
+let currentPage = 1;
+let isTurningPage = false;
+const readingText = document.getElementById('reading-text');
+const heading = document.getElementById('page-heading');
+const pageCount = document.getElementById('page-count');
+const picker = document.getElementById('page-picker');
+const paper = document.getElementById('paper');
+const pageVisual = document.getElementById('page-visual');
+
+for(let page = 1; page <= PAGE_TOTAL; page++){
+  const option = document.createElement('option');
+  option.value = page;
+  option.textContent = `Page ${page}`;
+  picker.appendChild(option);
+}
+
+function updatePage(){
+  const text = MESSAGES[currentPage - 1] || 'This page is waiting for its message.';
+  heading.textContent = TITLES[currentPage - 1] || `Page ${currentPage}`;
+  readingText.textContent = text;
+  pageVisual.className = `page-visual visual-${VISUALS[currentPage - 1] || 'heart'}`;
+  pageCount.textContent = `Page ${currentPage} of ${PAGE_TOTAL}`;
+  picker.value = currentPage;
+  document.getElementById('previous-button').disabled = currentPage === 1;
+  document.getElementById('next-button').disabled = currentPage === PAGE_TOTAL;
+}
+
+function changePage(nextPage){
+  const targetPage = Math.max(1, Math.min(PAGE_TOTAL, nextPage));
+  if(isTurningPage || targetPage === currentPage) return;
+  isTurningPage = true;
+  paper.classList.remove('flip-next', 'flip-previous');
+  void paper.offsetWidth;
+  paper.classList.add(targetPage > currentPage ? 'flip-next' : 'flip-previous');
+  window.setTimeout(() => {
+    currentPage = targetPage;
+    updatePage();
+  }, 270);
+  window.setTimeout(() => {
+    paper.classList.remove('flip-next', 'flip-previous');
+    isTurningPage = false;
+  }, 600);
+}
+
+document.getElementById('previous-button').addEventListener('click', () => changePage(currentPage - 1));
+document.getElementById('next-button').addEventListener('click', () => changePage(currentPage + 1));
+picker.addEventListener('change', event => changePage(Number(event.target.value)));
+
+updatePage();
+</script>
+</body>
+</html>

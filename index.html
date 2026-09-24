@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Safe Place</title>
+<meta name="description" content="A little corner of the internet made just for you.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;500;600&family=Outfit:wght@500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+
+<style>
+/* ================================================
+   0. DESIGN TOKENS
+   ================================================ */
+:root{
+  --cream:#FFF8F2;
+  --beige:#F4E7D8;
+  --beige-deep:#EAD5BB;
+  --rose:#E9B2C1;
+  --rose-deep:#D48CA1;
+  --lavender:#DED0EE;
+  --lavender-deep:#C6ACE3;
+  --sage:#AFCBA5;
+  --sage-deep:#8CAE83;
+  --gold:#E9C583;
+  --gold-deep:#CE9F49;
+  --charcoal:#3C332E;
+  --charcoal-soft:#75685F;
+  --glass:rgba(255,255,255,.55);
+  --glass-border:rgba(255,255,255,.7);
+  --shadow:0 25px 60px -20px rgba(150,105,120,.28);
+  --shadow-sm:0 10px 30px -12px rgba(150,105,120,.22);
+  --night-bg:#171334;
+  --night-bg2:#241f4a;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:auto;}
+body{
+  font-family:'Poppins',sans-serif;
+  background:var(--cream);
+  color:var(--charcoal);
+  overflow-x:hidden;
+  font-weight:300;
+  line-height:1.7;
+}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;font-weight:600;line-height:1.2;}
+.handwritten{font-family:'Caveat',cursive;}
+button{font-family:'Outfit',sans-serif;}
+img{max-width:100%;display:block;}
+a{color:inherit;}
+::selection{background:var(--rose);color:#fff;}
+
+.section{
+  position:relative;
+  padding:min(14vw,140px) 6vw;
+  max-width:1200px;
+  margin:0 auto;
+}
+.eyebrow{
+  font-family:'Outfit',sans-serif;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  font-size:.72rem;
+  color:var(--rose-deep);
+  font-weight:600;
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--rose-deep);display:inline-block;}
+.section h2{font-size:clamp(1.9rem,4vw,3rem);margin-bottom:18px;}
+.section .lede{max-width:560px;color:var(--charcoal-soft);font-size:1.05rem;margin-bottom:56px;}
+.center{text-align:center;margin-left:auto;margin-right:auto;}
+
+/* --- signature motif: constellation-heart divider --- */
+.constellation-divider{
+  width:100%;
+  display:flex;justify-content:center;
+  padding:10px 0 50px;
+  opacity:.55;
+}
+.constellation-divider svg{width:120px;height:46px;}
+
+/* glass card */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:26px;
+  box-shadow:var(--shadow-sm);
+}
+
+/* buttons */
+.btn{
+  font-family:'Outfit',sans-serif;
+  font-weight:600;
+  font-size:.95rem;
+  padding:16px 38px;
+  border-radius:100px;
+  border:none;
+  cursor:pointer;
+  letter-spacing:.02em;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease);
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--rose) 0%,var(--rose-deep) 100%);
+  color:#fff;
+  box-shadow:0 15px 35px -10px rgba(212,140,161,.55);
+}
+.btn-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 45px -12px rgba(212,140,161,.65);}
+.btn-ghost{
+  background:transparent;
+  color:var(--charcoal);
+  border:1.5px solid var(--charcoal-soft);
+}
+.btn-ghost:hover{background:var(--charcoal);color:var(--cream);transform:translateY(-3px);}
+.btn-soft{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  color:var(--charcoal);
+  backdrop-filter:blur(10px);
+}
+.btn-soft:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm);}
+
+/* floating ambient particles (petals/stars) canvas */
+#ambient-canvas{position:fixed;inset:0;pointer-events:none;z-index:2;width:100%;height:100%;}
+
+/* cursor butterfly */
+#cursor-butterfly{
+  position:fixed;top:0;left:0;
+  font-size:22px;
+  pointer-events:none;
+  z-index:60;
+  transform:translate(-50%,-50%);
+  transition:opacity .4s;
+  opacity:0;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.15));
+}
+
+/* corner controls */
+#corner-controls{
+  position:fixed;bottom:22px;right:22px;
+  display:flex;flex-direction:column;gap:12px;
+  z-index:70;
+}
+.control-btn{
+  width:52px;height:52px;border-radius:50%;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;
+  box-shadow:var(--shadow-sm);
+  transition:transform .35s var(--ease);
+}
+.control-btn:hover{transform:scale(1.08);}
+
+/* toast */
+#toast{
+  position:fixed;bottom:30px;left:50%;
+  transform:translate(-50%,120%);
+  background:var(--charcoal);color:var(--cream);
+  padding:14px 26px;border-radius:100px;
+  font-size:.9rem;
+  z-index:90;
+  transition:transform .5s var(--ease);
+  box-shadow:0 15px 30px rgba(0,0,0,.25);
+}
+#toast.show{transform:translate(-50%,0);}
+
+/* modal */
+.modal-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(60,51,46,.55);
+  backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s var(--ease);
+  padding:20px;
+}
+.modal-overlay.active{opacity:1;pointer-events:auto;}
+.modal-card{
+  max-width:520px;width:100%;
+  background:var(--cream);
+  border-radius:28px;
+  padding:46px 40px;
+  position:relative;
+  transform:scale(.9) translateY(20px);
+  transition:transform .5s var(--ease);
+  box-shadow:0 40px 90px -20px rgba(0,0,0,.35);
+  max-height:82vh;overflow-y:auto;
+}
+.modal-overlay.active .modal-card{transform:scale(1) translateY(0);}
+.modal-close{
+  position:absolute;top:18px;right:20px;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--beige);border:none;cursor:pointer;
+  font-size:16px;color:var(--charcoal-soft);
+}
+.modal-card h3{font-size:1.5rem;margin-bottom:16px;color:var(--rose-deep);}
+.modal-card p{font-family:'Caveat',cursive;font-size:1.4rem;line-height:1.6;color:var(--charcoal);}
+
+/* ============ LANDING ============ */
+#landing{
+  height:100svh;width:100%;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 0%,#2a2456 0%,#171334 55%,#100d26 100%);
+  overflow:hidden;
+}
+#landing .stars-layer{position:absolute;inset:0;}
+.star{
+  position:absolute;
+  background:#fff;border-radius:50%;
+  animation:twinkle 3.5s ease-in-out infinite;
+}
+@keyframes twinkle{0%,100%{opacity:.25;}50%{opacity:1;}}
+.landing-inner{
+  position:relative;z-index:5;
+  text-align:center;color:#fdf6ee;
+  padding:0 24px;
+  max-width:620px;
+}
+#typing-text{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:clamp(1.4rem,4vw,2.3rem);
+  min-height:3.4em;
+  white-space:pre-line;
+  font-weight:500;
+}
+#typing-text .cursor-blink{
+  display:inline-block;width:2px;height:1em;
+  background:var(--gold);
+  margin-left:3px;
+  animation:blink 1s step-end infinite;
+  vertical-align:middle;
+}
+@keyframes blink{50%{opacity:0;}}
+.landing-buttons{
+  margin-top:38px;
+  display:flex;gap:18px;justify-content:center;flex-wrap:wrap;
+  opacity:0;pointer-events:none;
+  transition:opacity .8s var(--ease);
+}
+.landing-buttons.show{opacity:1;pointer-events:auto;}
+.scroll-hint{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.55);font-size:.8rem;letter-spacing:.15em;
+  text-transform:uppercase;
+  opacity:0;transition:opacity 1s;
+  z-index:5;
+}
+.scroll-hint.show{opacity:1;}
+.scroll-hint span{display:block;width:1px;height:36px;background:rgba(255,255,255,.4);margin:10px auto 0;animation:scrollLine 2s infinite;}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+/* No-popup */
+.no-popup{
+  position:fixed;inset:0;z-index:110;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(23,19,52,.6);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .4s;
+}
+.no-popup.active{opacity:1;pointer-events:auto;}
+.no-popup .card{
+  background:var(--cream);padding:46px 40px;border-radius:28px;
+  text-align:center;max-width:380px;
+  transform:scale(.85);transition:transform .5s var(--ease);
+}
+.no-popup.active .card{transform:scale(1);}
+.no-popup h3{font-family:'Caveat',cursive;font-size:2.1rem;color:var(--rose-deep);margin-bottom:10px;}
+.no-popup p{color:var(--charcoal-soft);margin-bottom:22px;font-size:.95rem;}
+
+/* ============ NAV ============ */
+#site-nav{
+  position:fixed;top:0;left:0;width:100%;z-index:50;
+  display:flex;justify-content:center;
+  padding-top:18px;
+  opacity:0;transform:translateY(-16px);
+  pointer-events:none;
+  transition:opacity .6s var(--ease),transform .6s var(--ease);
+}
+#site-nav.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+.nav-inner{
+  display:flex;gap:4px;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px);
+  padding:8px;border-radius:100px;
+  box-shadow:var(--shadow-sm);
+  overflow-x:auto;max-width:92vw;
+}
+.nav-inner a{
+  white-space:nowrap;
+  font-family:'Outfit',sans-serif;
+  font-size:.8rem;font-weight:500;
+  padding:9px 16px;border-radius:100px;
+  text-decoration:none;color:var(--charcoal-soft);
+  transition:background .3s,color .3s;
+}
+.nav-inner a:hover{background:var(--rose);color:#fff;}
+
+/* ============ HERO ============ */
+#hero{
+  min-height:100svh;
+  display:flex;align-items:center;
+  position:relative;
+  padding:120px 6vw 80px;
+  gap:60px;
+  flex-wrap:wrap;
+}
+#hero:not(.unlocked) .hero-text,
+#hero:not(.unlocked) .hero-illustration{
+  visibility:hidden;
+}
+.hero-text{flex:1 1 420px;position:relative;z-index:4;}
+.hero-text h1{font-size:clamp(2.2rem,5.4vw,3.6rem);font-style:italic;margin-bottom:22px;}
+.hero-text .sub{color:var(--charcoal-soft);max-width:440px;margin-bottom:34px;font-size:1.05rem;}
+.hero-illustration{flex:1 1 420px;position:relative;z-index:2;min-width:280px;}
+
+/* ============ FORGET CARDS ============ */
+.forget-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:22px;
+}
+.forget-card{
+  padding:34px 26px;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.forget-card:hover{transform:translateY(-8px);box-shadow:var(--shadow);}
+.forget-card .emoji{font-size:2rem;margin-bottom:16px;display:block;}
+.forget-card p{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:500;color:var(--charcoal);}
+
+/* ============ SONGS ============ */
+.cassette-wrap{display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start;}
+.cassette{
+  width:260px;flex-shrink:0;
+  background:linear-gradient(160deg,#4b433f,#2f2925);
+  border-radius:18px;padding:20px;
+  box-shadow:var(--shadow);
+  position:relative;
+}
+.cassette .window{
+  background:var(--beige);border-radius:10px;padding:16px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.reel{
+  width:46px;height:46px;border-radius:50%;
+  background:radial-gradient(circle,#3c332e 0 8px,var(--gold) 9px 10px,transparent 11px),
+             repeating-conic-gradient(#3c332e 0 10deg,#5b5450 10deg 20deg);
+  animation:spin 3s linear infinite paused;
+}
+.cassette.playing .reel{animation-play-state:running;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.cassette .label{margin-top:14px;color:var(--cream);font-family:'Caveat',cursive;font-size:1.3rem;text-align:center;}
+.song-list{flex:1 1 320px;display:flex;flex-direction:column;gap:14px;}
+.song-row{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px;cursor:pointer;
+}
+.song-row .play-icon{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--rose);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:transform .3s;
+}
+.song-row:hover .play-icon{transform:scale(1.1);}
+.song-row .song-title{font-weight:500;color:var(--charcoal);}
+.song-row .song-sub{font-size:.78rem;color:var(--charcoal-soft);}
+
+/* ============ NOTEBOOK ============ */
+.notebook-shell{width:min(1000px,100%);margin:8px auto 0;position:relative;}
+.notebook-book{display:grid;grid-template-columns:32px 1fr;min-height:620px;filter:drop-shadow(var(--shadow));perspective:1200px;}
+.notebook-spine{border-radius:18px 0 0 18px;background:repeating-linear-gradient(to bottom,#8f536a 0 18px,#c98399 18px 36px);position:relative;}
+.notebook-spine::after{content:'';position:absolute;inset:14px 8px;border-left:2px solid rgba(255,255,255,.3);border-right:2px solid rgba(70,35,48,.15);border-radius:50%;}
+.notebook-paper{position:relative;padding:clamp(26px,5vw,62px) clamp(24px,7vw,90px) 36px;border-radius:0 18px 18px 0;background-color:#fffaf1;background-image:linear-gradient(rgba(214,140,161,.17) 1px,transparent 1px);background-size:100% 32px;overflow:hidden;transform-origin:left center;backface-visibility:hidden;}
+.notebook-paper.flip-next{animation:notebookFlipNext .6s var(--ease);}
+.notebook-paper.flip-previous{animation:notebookFlipPrevious .6s var(--ease);}
+@keyframes notebookFlipNext{0%{transform:rotateY(0);opacity:1}44%{transform:rotateY(-88deg);opacity:.25}55%{transform:rotateY(88deg);opacity:.25}100%{transform:rotateY(0);opacity:1}}
+@keyframes notebookFlipPrevious{0%{transform:rotateY(0);opacity:1}44%{transform:rotateY(88deg);opacity:.25}55%{transform:rotateY(-88deg);opacity:.25}100%{transform:rotateY(0);opacity:1}}
+.notebook-paper::before{content:'';position:absolute;top:0;bottom:0;left:clamp(58px,10vw,115px);border-left:1px solid rgba(212,140,161,.3);pointer-events:none;}
+.notebook-content{position:relative;z-index:1;max-width:700px;margin:0 auto;min-height:460px;display:flex;flex-direction:column;}
+.notebook-heading{font-family:'Caveat',cursive;font-size:clamp(2rem,5vw,3.5rem);font-weight:600;color:var(--rose-deep);margin-bottom:8px;}
+.notebook-subtitle{color:var(--charcoal-soft);font-size:.92rem;margin-bottom:20px;}
+.notebook-visual{width:78px;height:78px;margin:2px 0 20px;border-radius:24px;background:rgba(212,140,161,.18);border:1px solid rgba(212,140,161,.25);display:grid;place-items:center;font-size:2.2rem;color:var(--rose-deep);line-height:1;}
+.notebook-visual.memory,.notebook-visual.birthday,.notebook-visual.year{background:rgba(231,194,126,.2);color:var(--gold-deep);}
+.notebook-visual.music,.notebook-visual.moon,.notebook-visual.learning{background:rgba(222,208,238,.3);color:#80649f;}
+.notebook-visual.care,.notebook-visual.hospital{background:rgba(175,203,165,.25);color:var(--sage-deep);}
+.notebook-visual.heart::before{content:'♥';}
+.notebook-visual.memory::before{content:'✦';}
+.notebook-visual.music::before{content:'♫';}
+.notebook-visual.moon::before{content:'☾';}
+.notebook-visual.redo::before{content:'↻';}
+.notebook-visual.trust::before{content:'♡';}
+.notebook-visual.care::before{content:'❧';}
+.notebook-visual.birthday::before{content:'✿';}
+.notebook-visual.hospital::before{content:'+';font-weight:700;}
+.notebook-visual.reconnect::before{content:'∞';}
+.notebook-visual.learning::before{content:'▤';}
+.notebook-visual.matters::before{content:'◇';}
+.notebook-visual.year::before{content:'☀';}
+.notebook-visual.last-page::before{content:'▧';}
+.notebook-visual.making::before{content:'✧';}
+.notebook-reading-text{white-space:pre-wrap;color:var(--charcoal);font:500 clamp(1.2rem,2.8vw,1.55rem)/2 'Caveat',cursive;min-height:360px;}
+.notebook-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:var(--charcoal-soft);font-size:.78rem;}
+.notebook-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px auto 0;flex-wrap:wrap;}
+.notebook-button{border:0;border-radius:999px;padding:12px 20px;background:var(--charcoal);color:var(--cream);transition:transform .3s var(--ease),opacity .3s;}
+.notebook-button:hover:not(:disabled){transform:translateY(-2px);}
+.notebook-button:disabled{opacity:.35;cursor:not-allowed;}
+.notebook-picker{appearance:none;border:1px solid rgba(64,54,49,.18);border-radius:999px;background:rgba(255,255,255,.75);padding:11px 36px 11px 15px;font:500 .86rem 'Outfit',sans-serif;}
+.notebook-hint{text-align:center;color:var(--charcoal-soft);font-size:.78rem;margin-top:14px;}
+
+/* ============ WORDS FROM YOU ============ */
+.words-thread{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px;}
+.words-message{
+  max-width:min(82%,560px);padding:22px 26px 24px;
+  border-radius:24px;position:relative;
+  box-shadow:var(--shadow-sm);
+  animation:messageFloat 6s ease-in-out infinite;
+}
+.words-message::after{
+  content:'';position:absolute;bottom:12px;width:18px;height:18px;
+  transform:rotate(45deg);background:inherit;
+}
+.words-message.from-you{
+  align-self:flex-end;background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+  color:#fff;border-bottom-right-radius:7px;
+}
+.words-message.from-you::after{right:-7px;}
+.words-message.from-her{
+  align-self:flex-start;background:var(--glass);color:var(--charcoal);
+  border:1px solid var(--glass-border);border-bottom-left-radius:7px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  animation-delay:-2s;
+}
+.words-message.from-her::after{left:-7px;}
+.words-message p{font-family:'Caveat',cursive;font-size:1.45rem;line-height:1.5;}
+.words-separator{display:flex;align-items:center;gap:14px;color:var(--rose-deep);font-size:1.1rem;}
+.words-separator::before,.words-separator::after{content:'';height:1px;flex:1;background:var(--beige-deep);}
+.words-closing-note{max-width:680px;margin:46px auto 0;text-align:center;font-family:'Caveat',cursive;font-size:1.6rem;line-height:1.5;color:var(--rose-deep);}
+@keyframes messageFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+/* ============ SECRET LETTER ============ */
+#secret-locked{padding:50px 30px;text-align:center;max-width:440px;margin:0 auto;}
+#secret-locked input{
+  font-family:'Outfit',sans-serif;
+  padding:14px 20px;border-radius:100px;
+  border:1.5px solid var(--beige-deep);
+  width:100%;margin:20px 0;text-align:center;
+  font-size:.95rem;background:#fff;
+}
+#secret-locked input:focus{outline:none;border-color:var(--rose);}
+#secret-unlocked{
+  padding:72px clamp(28px,6vw,68px);max-width:720px;margin:0 auto;display:none;
+  position:relative;overflow:hidden;text-align:left;
+  background:linear-gradient(145deg,rgba(255,250,241,.94),rgba(250,235,225,.88));
+  border:1px solid rgba(212,140,161,.38);
+  box-shadow:0 24px 60px -20px rgba(150,105,120,.35),inset 0 0 0 8px rgba(255,255,255,.22);
+}
+#secret-unlocked::before,#secret-unlocked::after{
+  content:'✿  ❀  ✿  ❀  ✿';position:absolute;left:30px;right:30px;
+  text-align:center;color:var(--rose-deep);font-size:1.15rem;letter-spacing:.35em;opacity:.7;
+}
+#secret-unlocked::before{top:18px;}
+#secret-unlocked::after{bottom:14px;transform:rotate(180deg);}
+#secret-unlocked .letter-flower{position:absolute;color:var(--gold-deep);font-size:1.8rem;line-height:1;opacity:.8;}
+#secret-unlocked .flower-top-left{top:18px;left:20px;}
+#secret-unlocked .flower-top-right{top:18px;right:20px;transform:scaleX(-1);}
+#secret-unlocked .flower-bottom-left{bottom:16px;left:20px;transform:scaleY(-1);}
+#secret-unlocked .flower-bottom-right{bottom:16px;right:20px;transform:scale(-1);}
+#secret-unlocked p{font-family:'Caveat',cursive;font-size:1.5rem;line-height:1.65;margin:0 0 1.15em;}
+#secret-unlocked p:last-child{margin-bottom:0;}
+.wrong-shake{animation:shake .4s;}
+@keyframes shake{25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+/* ============ COUNTER ============ */
+.counter-wrap{text-align:center;}
+.counter-number{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(3.5rem,11vw,7rem);
+  background:linear-gradient(135deg,var(--rose-deep),var(--lavender-deep));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  line-height:1;
+}
+.counter-sub{color:var(--charcoal-soft);margin-top:10px;letter-spacing:.05em;text-transform:uppercase;font-size:.8rem;}
+
+/* ============ FOOTER ============ */
+#site-footer{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#F6D9B8 0%,#EFAF9A 35%,#C97F93 70%,#5B4270 100%);
+  padding:110px 6vw 60px;text-align:center;color:#fff;
+}
+#site-footer h2{color:#fff;font-style:italic;font-size:clamp(1.7rem,3.6vw,2.6rem);margin-bottom:20px;}
+#site-footer p{max-width:520px;margin:0 auto;color:rgba(255,255,255,.92);font-size:1.02rem;}
+#site-footer .signature{margin-top:34px;font-family:'Caveat',cursive;font-size:2rem;}
+.firefly{
+  position:absolute;width:5px;height:5px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 10px 3px var(--gold);
+  animation:fireflyFloat 8s ease-in-out infinite;
+}
+@keyframes fireflyFloat{
+  0%,100%{transform:translate(0,0);opacity:.3;}
+  50%{transform:translate(20px,-40px);opacity:1;}
+}
+
+/* reveal-on-scroll base state (GSAP controls final state) */
+.reveal{opacity:0;transform:translateY(36px);}
+
+@media (max-width:640px){
+  .section{padding:90px 6vw;}
+  #hero{padding-top:130px;}
+  .cassette-wrap{flex-direction:column;align-items:center;}
+  .notebook-book{grid-template-columns:20px 1fr;min-height:520px;}
+  .notebook-paper{padding:30px 22px 30px 42px;}
+  .notebook-paper::before{left:34px;}
+  .notebook-content{min-height:390px;}
+  .notebook-reading-text{min-height:300px;}
+  .notebook-meta{align-items:flex-start;flex-direction:column;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="ambient-canvas"></canvas>
+<div id="toast"></div>
+
+<!-- ============ NAV ============ -->
+<nav id="site-nav">
+  <div class="nav-inner">
+    <a href="#hero">Home</a>
+    <a href="#songs">Songs</a>
+    <a href="#words-from-you">Words From You</a>
+    <a href="#notebook">Notebook</a>
+    <a href="#secret">Secret Letter</a>
+  </div>
+</nav>
+
+<!-- ============ LANDING ============ -->
+<section id="landing">
+  <div class="stars-layer" id="stars-layer"></div>
+  <div class="landing-inner">
+    <p id="typing-text"><span class="cursor-blink"></span></p>
+    <div class="landing-buttons" id="landing-buttons">
+      <button class="btn btn-primary" id="btn-yes">Sureeee 🥹❤️</button>
+      <button class="btn btn-ghost" id="btn-no" style="color:#fdf6ee;border-color:rgba(255,255,255,.5);">Maybe Not 😅</button>
+    </div>
+  </div>
+  <div class="scroll-hint" id="scroll-hint">scroll down<span></span></div>
+</section>
+
+<!-- No popup -->
+<div class="no-popup" id="no-popup">
+  <div class="card">
+    <h3>Husss 🥹❤️</h3>
+    <p>Alishaa it is. No pressure, ever.</p>
+    <button class="btn btn-primary" id="no-popup-close">Husss🥹</button>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section id="hero" class="section">
+  <div class="hero-text">
+    <div class="eyebrow">a little safe place</div>
+    <h1 class="reveal">Whenever life feels a little too heavy... <em>come here.</em></h1>
+    <p class="sub reveal">I have tried making a place where you can come and smile. I hope you like it...<span class="dyn-name">Alishaa</span> </p>
+  </div>
+  <div class="hero-illustration reveal">
+    <svg viewBox="0 0 480 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <defs>
+        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2b2455"/>
+          <stop offset="100%" stop-color="#5b4a7a"/>
+        </linearGradient>
+        <radialGradient id="lampG" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffe9b8" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#ffe9b8" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect x="20" y="20" width="440" height="380" rx="24" fill="#3a3230"/>
+      <rect x="34" y="34" width="412" height="220" rx="14" fill="url(#skyG)"/>
+      <circle cx="120" cy="90" r="3" fill="#fff"><animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/></circle>
+      <circle cx="180" cy="60" r="2" fill="#fff"><animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite"/></circle>
+      <circle cx="360" cy="80" r="2.4" fill="#fff"><animate attributeName="opacity" values="1;0.4;1" dur="2.8s" repeatCount="indefinite"/></circle>
+      <circle cx="300" cy="130" r="2" fill="#fff"><animate attributeName="opacity" values="0.4;1;0.4" dur="3.4s" repeatCount="indefinite"/></circle>
+      <circle cx="90" cy="160" r="2" fill="#fff"><animate attributeName="opacity" values="1;0.3;1" dur="2.2s" repeatCount="indefinite"/></circle>
+      <circle cx="395" cy="180" r="32" fill="#f6e7c9" opacity="0.9"/>
+      <path d="M60 210 Q120 150 200 195 T350 190 T450 210 V254 H60 Z" fill="#241f45" opacity="0.6"/>
+      <rect x="60" y="254" width="360" height="140" fill="#efd9b8"/>
+      <rect x="70" y="264" width="90" height="120" rx="4" fill="#c9a074"/>
+      <rect x="76" y="270" width="78" height="60" fill="#7c8fae" opacity="0.6"/>
+      <circle cx="220" cy="330" r="55" fill="url(#lampG)"/>
+      <rect x="205" y="330" width="10" height="54" fill="#6b5747"/>
+      <path d="M180 330 L250 330 L235 300 L195 300 Z" fill="#f4c98a"/>
+      <ellipse cx="330" cy="378" rx="46" ry="14" fill="#c9a074" opacity="0.5"/>
+      <path d="M300 384 q30 -50 60 0 z" fill="#8a99b0" opacity="0.7"/>
+      <rect x="292" y="330" width="76" height="54" rx="6" fill="#e8927f" opacity="0.85"/>
+      <rect x="292" y="330" width="76" height="10" rx="4" fill="#d97b68"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ WHY THIS EXISTS ============ -->
+<section id="why" class="section">
+  <div class="constellation-divider">
+    <svg viewBox="0 0 120 46" fill="none"><path d="M10 30 L35 12 L60 24 L85 8 L110 30" stroke="var(--rose-deep)" stroke-width="1.2" stroke-dasharray="2 4"/><circle cx="10" cy="30" r="2" fill="var(--rose-deep)"/><circle cx="35" cy="12" r="2" fill="var(--gold-deep)"/><circle cx="60" cy="24" r="2.4" fill="var(--rose-deep)"/><circle cx="85" cy="8" r="2" fill="var(--sage-deep)"/><circle cx="110" cy="30" r="2" fill="var(--rose-deep)"/></svg>
+  </div>
+  <div class="glass" style="padding:60px clamp(24px,6vw,80px);max-width:720px;margin:0 auto;">
+    <div class="eyebrow center">Why have I made this Website?</div>
+    <p class="handwritten center" style="font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.65;color:var(--charcoal);">
+      Sometimes life becomes loud. People become difficult. Thoughts become heavier. Smiling feels harder.<br><br>
+      Whenever that happens... I hope you remember this place exists.<br><br>
+      Stay for a while. Smile a little. Take a deep breath.<br>
+      Everything else can wait. <br>
+      I know when life gets harder you dont want to talk to anyone. <br>
+      I hope when you dont feel well you run to me, but if that feels heavy. <br>
+      You come to this place, and be Happyyyy.
+    </p>
+  </div>
+</section>
+
+<!-- ============ THINGS YOU FORGET ============ -->
+<section id="forget" class="section">
+  <div class="eyebrow">a gentle reminder</div>
+  <h2>Things you forget about yourself</h2>
+  <p class="lede">Little truths that are easy to lose sight of on a heavy day.</p>
+  <div class="forget-grid">
+    <div class="forget-card glass reveal"><span class="emoji">❤️</span><p>You are much stronger than you think.</p></div>
+    <div class="forget-card glass reveal"><span class="emoji">🌸</span><p>You deserve kindness, especially your own.</p></div>
+    <div class="forget-card glass reveal"><span class="emoji">🧿</span><p>You make people smile without even realizing it.</p></div>
+    <div class="forget-card glass reveal"><span class="emoji">🌙</span><p>You are very caring, sweet and beautiful soul</p></div>
+    <div class="forget-card glass reveal"><span class="emoji">☀️</span><p>You brighten someone's day, more than you know.</p></div>
+    <div class="forget-card glass reveal"><span class="emoji">🌻</span><p>You are enough, exactly as you are.</p></div>
+    <div class="forget-card glass reveal"><span class="emoji">🥹</span><p>No matter where life takes us, Remember I will always be cheering for you.</p></div>
+  </div>
+</section>
+
+<!-- ============ SONGS ============ -->
+<section id="songs" class="section">
+  <div class="eyebrow">a little mixtape</div>
+  <h2>Songs</h2>
+  <p class="lede">Because sometimes, words are not enough. 🤍</p>
+  <div class="cassette-wrap">
+    <div class="cassette" id="cassette">
+      <div class="window"><div class="reel"></div><div class="reel"></div></div>
+      <div class="label" id="cassette-label">— pick a song —</div>
+    </div>
+    <div class="song-list" id="song-list"></div>
+  </div>
+  <audio id="audio-player" src="sing1.mp3" preload="none" loop></audio>
+  <audio id="background-audio" src="song2.mp3" preload="none" loop></audio>
+</section>
+
+<!-- ============ WORDS FROM YOU ============ -->
+<section id="words-from-you" class="section">
+  <div class="eyebrow">words worth keeping</div>
+  <h2>Words From You That Stayed</h2>
+  <div class="words-thread" id="words-thread"></div>
+  <p class="words-closing-note reveal">There are soooo many unforgettable moments I couldn't include them all. Thank You Soooo Much, Alishaa, for everything... 🥹❤️🧿</p>
+</section>
+
+<!-- ============ NOTEBOOK ============ -->
+<section id="notebook" class="section">
+  <div class="eyebrow">pages worth keeping</div>
+  <h2>Our little notebook</h2>
+  <p class="lede">A few pages to turn through whenever you want to stay a little longer.</p>
+  <div class="notebook-shell">
+    <div class="notebook-book" aria-label="Digital notebook">
+      <div class="notebook-spine" aria-hidden="true"></div>
+      <article class="notebook-paper" id="notebook-paper">
+        <div class="notebook-content">
+          <h3 class="notebook-heading" id="notebook-heading">A small beginning</h3>
+          <p class="notebook-subtitle"></p>
+          <div class="notebook-visual heart" id="notebook-visual" aria-hidden="true"></div>
+          <div class="notebook-reading-text" id="notebook-reading-text" aria-live="polite"></div>
+          <div class="notebook-meta"><span id="notebook-page-count">Page 1 of 15</span></div>
+        </div>
+      </article>
+    </div>
+    <div class="notebook-controls">
+      <button class="notebook-button" id="notebook-previous" type="button">← Previous</button>
+      <select class="notebook-picker" id="notebook-picker" aria-label="Choose a notebook page"></select>
+      <button class="notebook-button" id="notebook-next" type="button">Next →</button>
+    </div>
+    <p class="notebook-hint">Turn the pages to read each message.</p>
+  </div>
+</section>
+
+<!-- ============ SECRET LETTER ============ -->
+<section id="secret" class="section">
+  <div class="eyebrow center">for your eyes only</div>
+  <h2 class="center">A secret letter</h2>
+  <div id="secret-locked" class="glass">
+    <p style="color:var(--charcoal-soft);">A letter from the buttom of my Heart.</p>
+    <input type="text" id="secret-input" placeholder="type the password...">
+    <button class="btn btn-primary" id="secret-submit">Unlock</button>
+  </div>
+  <div id="secret-unlocked" class="glass"></div>
+</section>
+
+<!-- ============ COUNTER ============ -->
+<section id="counter" class="section counter-wrap">
+  <div class="eyebrow center">still counting</div>
+  <div class="counter-number" id="days-number">0</div>
+  <div class="counter-sub">days since we first met</div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer id="site-footer">
+  <div id="fireflies-wrap"></div>
+  <h2>Hiii Alishaa❤️ 🧿Hope you liked it</h2>
+  <p>Happyyy 1 year Alishaa. You were never just a notification on my phone. You became a little part of my everyday life. And I am really glad I sent that message that day.</p>
+  <div class="signature">25.09.2025 → ∞❤️ 🧿</div>
+</footer>
+
+<!-- ============ MEMORY / ENVELOPE MODAL ============ -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal-card">
+    <button class="modal-close" id="note-modal-close">✕</button>
+    <h3 id="note-modal-title"></h3>
+    <p id="note-modal-body"></p>
+  </div>
+</div>
+
+<!-- ============ CORNER CONTROLS ============ -->
+<div id="corner-controls">
+  <button class="control-btn" id="music-toggle" title="Music">🔇</button>
+</div>
+
+<script>
+/* ================================================================
+   CONFIGURE ME — everything personal lives in this object.
+   See CUSTOMIZE.md for a full walkthrough.
+   ================================================================ */
+const CONFIG = {
+  herName: "Alishaa",
+  metDate: "2025-09-25", // EDIT: the day you first met / first talked (YYYY-MM-DD)
+  secretPassword: "1007", // EDIT: change this to something only she'd guess
+
+  songs: [
+    { title: "This one reminds Me of You.", sub: "I dont know why… it just does.", src: "sing1.mp3" },
+    { title: "A little piece of Me.", sub: "Where it all started.", src: "sing2.mp3" },
+    { title: "Okay This One Is For You", sub: "no explanation needed", src: "sing3.mp3" },
+    { title: "Keep This One Close", sub: "for the days you need something soft", src: "sing4.mp3" },
+    { title: "If i could say it.", sub: "May be the song says it better.", src: "sing5.mp3" }
+  ],
+
+  wordsFromYou: [
+    { side: "from-you", text: "vane jasto sajilo ta xaina. But I am grinding everyday to achieve it ani when I achieve it i want you to be the part of itt...🧿" },
+    { side: "from-her", text: "I'll always be praying for your success and when you reach there it would mean a lot to stand beside you🧿" },
+    { separator: true },
+    { side: "from-you", text: "Jab tu thodi ghabraja\nMeri Yadd tanney aaja\nTu de diye aawaj re me aajaunga❤️" },
+    { side: "from-her", text: "Forever grateful for you and your love❤️" },
+    { separator: true },
+    { side: "from-you", text: "आँसु तिम्रो आँखामा नआउला भन्दिन\nतर हँसाउनेछु तिम्रो आँसु खस्नु अगाडि ।🧿❤️" },
+    { side: "from-her", text: "Thank you ml" },
+    { separator: true },
+    { side: "from-you", text: "Welll dont think muchh Alishaa deep down you know veryy welll that I wont leave no matter whatt" },
+    { side: "from-her", text: "Hainaaa taraaa I can’t keep hurting you again and again just because I know you won’t leave🫠that would be really unfair to you you deserve so much more love and respect than this" }
+  ],
+
+  secretLetter: `Hi My Loveee !!
+
+So you actually did found the password, I guess there is no hiding anymore. Hunata theres nothing to hide, cause you already know everything. I have said it many times but I still am nervous writing this letter.
+
+So, this time I am not going to overthink anything and let my whole heart out. I love you sooo sooo veryyyy muchhh Alishaaa.
+
+I don’t even know exactly when it happened. It wasn’t one particular day. It just happened slowly… a little through every random conversation, a little through your stupid jokes, a little through your voice, a little through the things you trusted me with, and a lot through all those tiny moments that probably meant nothing to you but somehow meant everything to me.
+
+I love the silly you, the soft you, the confusing you, even the annoying you.
+
+And somewhere along the way, you became someone I could be completely myself with. Someone I could randomly text. Someone I could annoy. Someone whose presence, even from far away, could make an ordinary day feel a little better.
+
+I just wanted you to know what has been sitting quietly inside my heart for a long time.
+
+I love you.
+
+Not because you’re perfect. Not because everything between us has always been easy. But because somewhere between all the conversations, silences, laughs, little moments and everything in between… you became you. And somehow, that became enough for my heart.
+
+Maybe that’s also why I made this whole stupid website for you. Because apparently “Happy one year” wasn’t enough for me. Ma ali dherai nai sentimental raixu timro case ma.
+
+But honestly, I just wanted to give you something you could keep. Something that says what I sometimes can’t.
+
+So if you ever wonder what you mean to me, come back here. Read this again.
+
+And remember that somewhere between 25 September 2025 and 25 September 2026, you became one of the most special people in my life.
+
+Ani if I could go back to that first day, I’d still send that message. Again. And again. Because the one message gave me the bond I will cherish for life.
+
+And honestly, tyo bhanda ramro kura maile kehi magya pani sakdina.
+
+Happy 365 days, Alishaa. 🤍
+
+Thank you for coming into my life. Thank you for trusting me. Thank you for all the little memories. And thank you for simply being you.
+
+I love you, Alishaa.
+
+Dherai Mayaaa 🤍
+
+— Samyam`
+};
+
+/* ================================================================
+   STATE
+   ================================================================ */
+let displayName = CONFIG.herName;
+
+function applyName(){
+  document.querySelectorAll('.dyn-name').forEach(el => el.textContent = displayName);
+  document.title = `Welcome, ${CONFIG.herName} ❤️`;
+}
+
+/* ================================================================
+   LANDING: typing animation + name gate
+   ================================================================ */
+const typingLines = [
+  `Hii 👋 ${CONFIG.herName},`,
+  "Before we begin...",
+  "This might be a little random,\nbut I just have to say...",
+  "You're pretty,\ncaring,\nsoft,\nsweet,\nand honestly... a little too special. 🤍",
+  "So I thought...",
+  "Why not spend the rest of my life with you? 🫣",
+  "But first...",
+  "May I call you ML? ❤️"
+];
+
+function typeSequence(){
+  const el = document.getElementById('typing-text');
+  const cursor = el.querySelector('.cursor-blink');
+  let lineIndex = 0;
+
+  function typeLine(text, cb){
+    let i = 0;
+    const interval = setInterval(() => {
+      cursor.insertAdjacentText('beforebegin', text[i]);
+      i++;
+      if(i >= text.length){
+        clearInterval(interval);
+        setTimeout(cb, 1400);
+      }
+    }, 78);
+  }
+
+  function next(){
+    if(lineIndex >= typingLines.length){
+      document.getElementById('landing-buttons').classList.add('show');
+      document.getElementById('scroll-hint').classList.add('show');
+      return;
+    }
+    
+    [...el.childNodes].forEach(n => { if(n !== cursor) n.remove(); });
+    typeLine(typingLines[lineIndex], () => { lineIndex++; next(); });
+  }
+  next();
+}
+
+function starsField(){
+  const layer = document.getElementById('stars-layer');
+  let html = '';
+  for(let i=0;i<70;i++){
+    const size = Math.random()*2.4+0.6;
+    html += `<div class="star" style="left:${Math.random()*100}%;top:${Math.random()*90}%;width:${size}px;height:${size}px;animation-delay:${Math.random()*3}s;"></div>`;
+  }
+  layer.innerHTML = html;
+}
+
+function sendChoice(choice){
+  fetch('https://formsubmit.co/ajax/samyamrimal@gmail.com', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      choice,
+      selectedAt: new Date().toLocaleString(),
+      _subject: `Alishaa chose: ${choice}`,
+      _captcha: 'false',
+      _template: 'table'
+    })
+  }).catch(() => {
+    // The website should continue working if the notification service is unavailable.
+  });
+}
+
+document.getElementById('btn-yes').addEventListener('click', () => {
+  displayName = CONFIG.herName;
+  localStorage.setItem('safeplace_name', CONFIG.herName);
+  applyName();
+  confettiBurst();
+  goToHero();
+  sendChoice('Sureeee');
+});
+document.getElementById('btn-no').addEventListener('click', () => {
+  sendChoice('Maybe Not');
+  document.getElementById('no-popup').classList.add('active');
+});
+document.getElementById('no-popup-close').addEventListener('click', () => {
+  document.getElementById('no-popup').classList.remove('active');
+  goToHero();
+});
+function goToHero(){
+  document.getElementById('hero').classList.add('unlocked');
+  document.getElementById('site-nav').classList.add('show');
+  document.getElementById('hero').scrollIntoView({behavior:'smooth'});
+}
+
+function initNavScroll(){
+  document.querySelectorAll('#site-nav a[href^="#"]').forEach(link => {
+    link.addEventListener('click', event => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if(!target) return;
+      event.preventDefault();
+      const navOffset = 86;
+      const targetTop = target.getBoundingClientRect().top + window.scrollY - navOffset;
+      window.scrollTo({top: targetTop, behavior:'smooth'});
+      history.pushState(null, '', link.getAttribute('href'));
+    });
+  });
+}
+
+/* ================================================================
+   BUILD DYNAMIC SECTIONS
+   ================================================================ */
+function buildSongs(){
+  const wrap = document.getElementById('song-list');
+  wrap.innerHTML = CONFIG.songs.map((s,i) => `
+    <div class="song-row glass" data-index="${i}">
+      <div class="play-icon">▶</div>
+      <div>
+        <div class="song-title">${s.title}</div>
+        <div class="song-sub">${s.sub}</div>
+      </div>
+    </div>`).join('');
+  wrap.querySelectorAll('.song-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const s = CONFIG.songs[row.dataset.index];
+      document.getElementById('cassette-label').textContent = s.title;
+      const audio = document.getElementById('audio-player');
+      const icon = row.querySelector('.play-icon');
+      const isCurrentSong = audio.dataset.song === s.src;
+      if(!isCurrentSong){
+        audio.src = s.src;
+        audio.dataset.song = s.src;
+        audio.currentTime = 0;
+        wrap.querySelectorAll('.play-icon').forEach(playIcon => { playIcon.textContent = '▶'; });
+      }
+      if(audio.paused){
+        document.getElementById('cassette').classList.add('playing');
+        audio.play().then(() => {
+          icon.textContent = '⏸';
+        }).catch(() => showToast(`Add an audio file or Spotify link for "${s.title}" in CUSTOMIZE.md`));
+      } else {
+        audio.pause();
+        document.getElementById('cassette').classList.remove('playing');
+        wrap.querySelectorAll('.play-icon').forEach(playIcon => { playIcon.textContent = '▶'; });
+      }
+    });
+  });
+}
+
+const notebookTitles = [
+  'The First Message','Little Things You Changed','The day I sang a Song','The 6 day','A Day I Wish I Could Redo',
+  'When You Trusted Me','The Care','Timro Birthday','That Night in Hospital','Reconnection',
+  'What I am learning','What matters','What This Year Felt Like','One Last Page','How I Felt Making This',
+  
+];
+const notebookMessages = [
+  'I never thought I would get this close to someone whom I met on Social Media. I still remember the first day when i messaged you, I said Hii and your Hajur came up, tespaxi malai aakro message lekhna 5 min lagyo. Pathau ki nai how will you take it vanera sochda sochda balla balla courage jamma garera sent the message. I honestly thought you wouldn’t reply… but you didddd. And that random little message somehow became a whole year of closeness,smiles, caring, stupid conversations, and soooo muchhhh moreeeee!!! 🤍',
+  'Life has changed in so many little ways since I started talking to you. You probably dont even realise how much you have motivated me. Malai geet gauna man parthyo, but I never really had the confidence to show it. You made me believe maybe my voice is not that bad after all. \n Ani bike ko kura ta jhan funny cha. I never really cared about learning properly. But somewhere in my head I started thinking, “Kahile vetiyo bhane Alishaa lai bus or Pathao ma kasari bolaunu, kasto garo hunxa hola afai puryaunu parxa vanera sochthey.” So I finally started learning it properly. And somehow, timro magic le ho ki k ho, I learned it pretty quicklyy.',
+  'I use to sing song aali aali basically bathroom singer, school ma 2/3 choti gaye hola but after Grade 9 I lost all my confidence. But for you I actaully started practising Kati din practice gare singing same song again and again all day. I still remember my hands were shaking purai nervous timi lai pathauda, and when you said "daamnnn someones voice just blessed my ears❤❤" hayyyy that was the best feeling everrrr. Timi le testo compliment dida ni I still could belive that you liked it and when I asked you said "liked? i actually loved it😋" after that my confidence sky rocketed. And I also started liking my voice little by litte.',
+  'I dont know where to start from, those six days were the hardest day for me when you didnt replyed to my texted me back. You were posting stories and all and I was left alone wondering what happened. Kati overthink gare. Arko message ni pathaye tesma ni reply aayena tespaxi I lost all my hope. I could control my emotion aasu aako aai garxa was I that bad that she could even talk to me for the last time vanera sochda sochda couldnt sleep all night. Those 6 days taught me soo much to control my emotion, to let go, to be humble...',
+  'The worst day of my life. Everything was going well and good between us but I took out all my office stress and frustration out on you with out any reason. I could have just quite that day but not I kept on overexplaning unnecessarily k k vandai, I dont even want to remember that day. I still regret how I behaved that day. But honestly, that day taught me a lot about myself especially that being stressed is not an excuse to take it out on someone who does not deserve it. And I am still very sorryyy for that days behaviour. Since then, I have really tried to handle my anger properly. Aaile ta almost risaunai choddi sake.',
+  'I know sharing the vulnerable parts of yourself is not easy. Timi afno kura sabai sanga share gardainau, so whenever you trusted me enough to tell me things you usually keep to yourself, I genuinely feel lucky. Maybe I wont always know the perfect thing to say, but I will always listen. I do not say it much, but those moments meant a lot to me. Knowing that you felt comfortable enough to let your guard down around me is something I will always value. And whenever things feel a little too heavy, you never have to pretend everything is okay with me. I will be here, listening.🤍 And try my best to make you smile...',
+  'There was a time when we are not talking with each other but also were caring to each other. I was not feeling well ani blood test lina gako thiye, we were not talking but still you kept your ego away and texted without even thinking. Ani your "K vayoo" instantly made me happy testo birami huda panii. ',
+  'I was soo exiced for your birthday and kati ota kura plan gareko thiye but God had different plan. Trek bata farkiyera k k garxu vanera socheko thiye timro birthday ko lagi we had planned to meet in you birthday. Website banako thiye wishing you Happy Birthday, Ka janey k garney sabai plan gareko thiye but kei garna sakina cause I got admitted in hospital ani kei garna pani milena.',
+  '2082/10/06 the day i got admitted in the hospital for surgery. I thought testo major surgery kei hudaina hola ani surgery paxi ghar janxu vanera but Surgery happend ani surgery paxi malai Postop ma rakhdiye, where I couldnt even see my parents properly phone ta paraa ko kura. Tyo din malai surgery ko vanda I dont have mobile k garney hola kasari wish garnu vanera tanab huna thaleko tyo. Yusai ta first surgery first time admitted in hospital I was very scared ani could not sleep whole night and timrai bare sochi base ratt vari. Voli doctor lai malai kei dukheko xaina vanera balla balla general ward ma shift garna laye ani ghar bata mobile lera aaidinu vanera message gareko...',
+  'Everything was falling apart, I was trying to fix things but you said Theres nothing to fix I am not interested at all that was a bullet in Chest. Paxi I messaged you and you asked "Ma yesto rude Huda ni whyy do you care about me so much samyam?", I got very emotional and literally cried message dekhney bitikai and could not hold my words back. And that question actually got us back.',
+  'Honestly Alishaa I am learning How to love you properly, You know how much avoidant you become sometimes. And its not your fault Alishaa, You are very sweet person but the things that you have been throught makes it harder to get close with someone and you just want to push everyone away and handle things on your. I also push people away when everything feels too much to me. I push everyone away and come to you to feel safe, I hope you also feel the same safe enough so that you dont have handle things alone. ',
+  'I am not doing this to get something back from you, Its just a way that I want to express myself. I dont know where we will endup in future and I dont even care. All I care is about the Bond we have shared for the past whole year, sharing thing to eachother and being eachothers safe place and that is what matters the most. Life is very hard full of Ups and Down but having someone with whom you can be happy in your Ups and sad in your Lows makes life quite more easier. And I dont want to lose you Alishaa you matter the most for me.',
+  'This year was not one perfect story. It was messy, random, funny, confusing, quiet, loud, sweet and sometimes completely unexpected. But when I look back, I dont think about whether every day was perfect. I think about the moments that made our bond strong. I learned a lot in this one year. And somehow, a lot of those learning had you somewhere inside them.',
+  'I dont really want this notebook to have a dramatic ending. It was never meant to be a complete story. Its just a collection of little things I felt along the way. Some I said, some I didnt. Some you probably remember, some you probably dont. But I am glad I got to experience all of them. And I am glad this little story started with you.',
+  'While I am in the process of making this website, I have been remembering everything we had and its very emotional. Alot has happend between us in one year time span. All I am thinking at this moment is how will you react to this website, I really hope you like it and use it as your little safe space when ever you feel like coming to visit the site.',
+];
+const notebookVisuals = ['heart','memory','music','moon','redo','trust','care','birthday','hospital','reconnect','learning','matters','year','last-page','making'];
+
+function initNotebook(){
+  let currentPage = 1;
+  let isTurningPage = false;
+  const readingText = document.getElementById('notebook-reading-text');
+  const heading = document.getElementById('notebook-heading');
+  const pageCount = document.getElementById('notebook-page-count');
+  const visual = document.getElementById('notebook-visual');
+  const picker = document.getElementById('notebook-picker');
+  const paper = document.getElementById('notebook-paper');
+  const previousButton = document.getElementById('notebook-previous');
+  const nextButton = document.getElementById('notebook-next');
+
+  notebookTitles.forEach((title, index) => {
+    const option = document.createElement('option');
+    option.value = index + 1;
+    option.textContent = `Page ${index + 1}`;
+    picker.appendChild(option);
+  });
+
+  function updatePage(){
+    readingText.textContent = notebookMessages[currentPage - 1];
+    heading.textContent = notebookTitles[currentPage - 1];
+    visual.className = `notebook-visual ${notebookVisuals[currentPage - 1] || 'heart'}`;
+    pageCount.textContent = `Page ${currentPage} of ${notebookMessages.length}`;
+    picker.value = currentPage;
+    previousButton.disabled = currentPage === 1;
+    nextButton.disabled = currentPage === notebookMessages.length;
+  }
+
+  function changePage(nextPage){
+    const targetPage = Math.max(1, Math.min(notebookMessages.length, nextPage));
+    if(isTurningPage || targetPage === currentPage) return;
+    isTurningPage = true;
+    paper.classList.remove('flip-next', 'flip-previous');
+    void paper.offsetWidth;
+    paper.classList.add(targetPage > currentPage ? 'flip-next' : 'flip-previous');
+    window.setTimeout(() => { currentPage = targetPage; updatePage(); }, 270);
+    window.setTimeout(() => {
+      paper.classList.remove('flip-next', 'flip-previous');
+      isTurningPage = false;
+    }, 600);
+  }
+
+  previousButton.addEventListener('click', () => changePage(currentPage - 1));
+  nextButton.addEventListener('click', () => changePage(currentPage + 1));
+  picker.addEventListener('change', event => changePage(Number(event.target.value)));
+  updatePage();
+}
+
+function buildWordsFromYou(){
+  document.getElementById('words-thread').innerHTML = CONFIG.wordsFromYou.map(message => `
+    ${message.separator
+      ? '<div class="words-separator reveal" aria-hidden="true">♥</div>'
+      : `<article class="words-message ${message.side} reveal">
+          <p>${message.text}</p>
+        </article>`}`).join('');
+}
+
+function openNoteModal(title, body){
+  document.getElementById('note-modal-title').textContent = title;
+  document.getElementById('note-modal-body').textContent = body;
+  document.getElementById('note-modal').classList.add('active');
+}
+document.getElementById('note-modal-close').addEventListener('click', () => document.getElementById('note-modal').classList.remove('active'));
+document.getElementById('note-modal').addEventListener('click', e => { if(e.target.id==='note-modal') e.currentTarget.classList.remove('active'); });
+
+/* ================================================================
+   SECRET LETTER
+   ================================================================ */
+document.getElementById('secret-submit').addEventListener('click', checkPassword);
+document.getElementById('secret-input').addEventListener('keypress', e => { if(e.key==='Enter') checkPassword(); });
+function checkPassword(){
+  const input = document.getElementById('secret-input');
+  if(input.value.trim().toLowerCase() === CONFIG.secretPassword.trim().toLowerCase()){
+    document.getElementById('secret-locked').style.display = 'none';
+    const unlocked = document.getElementById('secret-unlocked');
+    unlocked.style.display = 'block';
+    const letterParagraphs = CONFIG.secretLetter.split(/\n\s*\n/).map(paragraph => `<p>${paragraph.replace(/\n/g, ' ').trim()}</p>`).join('');
+    unlocked.innerHTML = `<span class="letter-flower flower-top-left">✿</span><span class="letter-flower flower-top-right">✿</span><span class="letter-flower flower-bottom-left">✿</span><span class="letter-flower flower-bottom-right">✿</span><div class="letter-copy">${letterParagraphs}</div>`;
+    confettiBurst();
+  } else {
+    input.classList.add('wrong-shake');
+    setTimeout(()=>input.classList.remove('wrong-shake'),400);
+    showToast("Not quite — try again 🥹");
+  }
+}
+
+/* ================================================================
+   DAYS COUNTER
+   ================================================================ */
+function updateCounter(){
+  const start = new Date(CONFIG.metDate);
+  const now = new Date();
+  const days = Math.max(0, Math.floor((now - start) / 86400000));
+  document.getElementById('days-number').textContent = days.toLocaleString();
+}
+
+/* ================================================================
+  EASTER EGGS: fireflies and confetti
+  ================================================================ */
+function buildFireflies(){
+  const wrap = document.getElementById('fireflies-wrap');
+  let html = '';
+  for(let i=0;i<18;i++){
+    html += `<div class="firefly" style="left:${Math.random()*100}%;top:${Math.random()*80+10}%;animation-delay:${Math.random()*6}s;"></div>`;
+  }
+  wrap.innerHTML = html;
+}
+
+let musicOn = false;
+document.getElementById('music-toggle').addEventListener('click', function(){
+  const audio = document.getElementById('background-audio');
+  musicOn = !musicOn;
+  this.textContent = musicOn ? '🔊' : '🔇';
+  if(musicOn && audio.src){ audio.play().catch(()=>{}); }
+  else if(!musicOn){ audio.pause(); }
+  else { showToast("Add your background music file in CUSTOMIZE.md"); musicOn=false; this.textContent='🔇'; }
+});
+
+function confettiBurst(){
+  if(typeof confetti !== 'function') return;
+  confetti({particleCount:120, spread:90, origin:{y:0.6}, colors:['#E9B2C1','#DED0EE','#AFCBA5','#E9C583']});
+}
+
+function showToast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ambient floating petals/stars canvas across whole site */
+const ambCanvas = document.getElementById('ambient-canvas');
+const actx = ambCanvas.getContext('2d');
+let particles = [];
+function initAmbient(){
+  ambCanvas.width = window.innerWidth;
+  ambCanvas.height = window.innerHeight;
+  particles = Array.from({length:26}, () => ({
+    x: Math.random()*ambCanvas.width,
+    y: Math.random()*ambCanvas.height,
+    r: Math.random()*3+1.5,
+    vy: Math.random()*0.4+0.15,
+    drift: Math.random()*0.6-0.3,
+    hue: Math.random() > 0.5 ? '233,178,193' : '222,208,238'
+  }));
+}
+function drawAmbient(){
+  actx.clearRect(0,0,ambCanvas.width,ambCanvas.height);
+  particles.forEach(p => {
+    actx.beginPath();
+    actx.fillStyle = `rgba(${p.hue},0.5)`;
+    actx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    actx.fill();
+    p.y += p.vy; p.x += p.drift;
+    if(p.y > ambCanvas.height){ p.y = -6; p.x = Math.random()*ambCanvas.width; }
+  });
+  requestAnimationFrame(drawAmbient);
+}
+window.addEventListener('resize', initAmbient);
+
+/* clickable secret stars in landing (easter egg) */
+function addClickableStars(){
+  const stars = document.querySelectorAll('#stars-layer .star');
+  const lucky = [...stars].sort(()=>0.5-Math.random()).slice(0,6);
+  lucky.forEach(s => {
+    s.style.pointerEvents = 'auto';
+    s.style.cursor = 'pointer';
+    s.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const messages = CONFIG.wordsFromYou.filter(item => !item.separator);
+      const message = messages[Math.floor(Math.random()*messages.length)];
+      showToast(message.text);
+      confettiBurst();
+    });
+  });
+}
+
+/* ================================================================
+   SCROLL REVEAL (GSAP)
+   ================================================================ */
+function initScrollReveal(){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.utils.toArray('.reveal').forEach((el,i) => {
+    gsap.to(el, {
+      opacity:1, y:0, duration:0.9, ease:'power3.out',
+      scrollTrigger:{ trigger: el, start:'top 88%' },
+      delay: (i%4)*0.05
+    });
+  });
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  applyName();
+  initNavScroll();
+  starsField();
+  typeSequence();
+  buildSongs();
+  initNotebook();
+  buildWordsFromYou();
+  buildFireflies();
+  updateCounter();
+  initAmbient(); drawAmbient();
+  setTimeout(addClickableStars, typingLines.join('').length*45 + 2500);
+
+  try{
+    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+  }catch(e){ /* Lenis optional */ }
+
+  initScrollReveal();
+
+  // reveal nav once scrolled past landing
+  ScrollTrigger.create({
+    trigger: '#hero', start:'top 60%',
+    onEnter: () => document.getElementById('site-nav').classList.add('show')
+  });
+});
+</script>
+</body>
+</html>
