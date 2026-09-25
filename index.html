@@ -481,6 +481,9 @@ a{color:inherit;}
 #secret-unlocked .flower-bottom-right{bottom:16px;right:20px;transform:scale(-1);}
 #secret-unlocked p{font-family:'Caveat',cursive;font-size:1.5rem;line-height:1.65;margin:0 0 1.15em;}
 #secret-unlocked p:last-child{margin-bottom:0;}
+.secret-song{margin-top:34px;padding-top:24px;border-top:1px solid rgba(212,140,161,.35);text-align:center;}
+.secret-song-label{font-family:'Caveat',cursive;font-size:1.45rem;color:var(--rose-deep);margin-bottom:10px;}
+.secret-song audio{width:min(100%,460px);accent-color:var(--rose-deep);}
 .wrong-shake{animation:shake .4s;}
 @keyframes shake{25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
 
@@ -759,6 +762,7 @@ const CONFIG = {
     { title: "Keep This One Close", sub: "for the days you need something soft", src: "sing4.mp3" },
     { title: "If i could say it.", sub: "May be the song says it better.", src: "sing5.mp3" }
   ],
+  secretSong: { title: "A song I wrote for you", src: "song3.mp3" },
 
   wordsFromYou: [
     { side: "from-you", text: "vane jasto sajilo ta xaina. But I am grinding everyday to achieve it ani when I achieve it i want you to be the part of itt...🧿" },
@@ -1074,7 +1078,7 @@ function checkPassword(){
     const unlocked = document.getElementById('secret-unlocked');
     unlocked.style.display = 'block';
     const letterParagraphs = CONFIG.secretLetter.split(/\n\s*\n/).map(paragraph => `<p>${paragraph.replace(/\n/g, ' ').trim()}</p>`).join('');
-    unlocked.innerHTML = `<span class="letter-flower flower-top-left">✿</span><span class="letter-flower flower-top-right">✿</span><span class="letter-flower flower-bottom-left">✿</span><span class="letter-flower flower-bottom-right">✿</span><div class="letter-copy">${letterParagraphs}</div>`;
+    unlocked.innerHTML = `<span class="letter-flower flower-top-left">✿</span><span class="letter-flower flower-top-right">✿</span><span class="letter-flower flower-bottom-left">✿</span><span class="letter-flower flower-bottom-right">✿</span><div class="letter-copy">${letterParagraphs}</div><div class="secret-song"><div class="secret-song-label">${CONFIG.secretSong.title}</div><audio controls preload="metadata" src="${CONFIG.secretSong.src}"></audio></div>`;
     confettiBurst();
   } else {
     input.classList.add('wrong-shake');
