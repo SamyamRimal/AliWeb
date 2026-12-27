@@ -56,6 +56,7 @@ body.site-locked{overflow:hidden;}
 .site-gate{
   position:fixed;inset:0;z-index:200;
   display:grid;place-items:center;overflow-y:auto;
+  align-items:safe center;
   padding:28px 18px;
   background:
     radial-gradient(circle at 15% 18%,rgba(233,178,193,.28),transparent 27%),
@@ -1284,7 +1285,7 @@ window.addEventListener('DOMContentLoaded', () => {
       <p class="site-gate-thanks"><em>Thank you for being a part of this little chapter. Until next time, take care. ♡</em></p>
       <form class="site-gate-form" id="site-gate-form">
         <label for="site-password">Enter the password to continue</label>
-        <input type="password" id="site-password" inputmode="numeric" autocomplete="off" aria-describedby="site-password-error" required autofocus>
+        <input type="password" id="site-password" inputmode="numeric" autocomplete="off" aria-describedby="site-password-error" required>
         <button class="btn btn-primary" type="submit">Open this little place <span aria-hidden="true">♡</span></button>
         <p class="site-gate-error" id="site-password-error" role="alert" aria-live="polite"></p>
       </form>
